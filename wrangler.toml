@@ -1,0 +1,14 @@
+name = "676-estetica"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-08-04"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+MONGODB_DATA_API_ENDPOINT = "https://data.mongodb-api.com/app/686c1cbb2ab9c47233c76e2a/endpoint/data/v1"
+MONGODB_DATA_SOURCE = "Cluster0"
+MONGODB_DATABASE = "676_estetica"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true

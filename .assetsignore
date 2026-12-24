@@ -1,0 +1,11 @@
+.env
+.env.example
+.gitignore
+.git/
+.wrangler/
+node_modules/
+server.js
+cloudflare-worker.js
+wrangler.toml
+package.json
+package-lock.json

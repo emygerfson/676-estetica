@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check cloudflare-worker.js",
+    "deploy:cloudflare": "wrangler deploy"
   },
   "engines": {
     "node": ">=18"
@@ -15,5 +16,8 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }
