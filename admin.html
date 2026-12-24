@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/jpeg" href="676-polimento.jpg">
+<title>676 Estética Automotiva — Administrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ===================== ACESSO DO ADMINISTRADOR ===================== -->
+<section id="pinScreen" aria-label="Acesso do administrador">
+  <div class="pin-card" id="pinCard">
+    <div class="logo-row">
+      <img class="logo-badge" src="676-polimento.jpg" alt="676 Estética Automotiva">
+      <div class="brand">Estética Automotiva<small>Alumínio · SP</small></div>
+    </div>
+    <h1>Área do administrador</h1>
+    <p>Calendário do mês com os horários em que você está disponível e, embaixo, os agendamentos em bloco de nota. Acesso restrito: este link nunca é divulgado ao cliente.</p>
+    <div class="demo-note"><strong>Área privada.</strong> Informe o PIN configurado no servidor. Para mudar o acesso, ajuste <code>ADMIN_PIN</code> no arquivo <code>.env</code>.</div>
+    <div class="pin-dots" id="pinDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="pin-error" id="pinError" role="alert"></div>
+    <div class="keypad" id="keypad" aria-label="Teclado do PIN"></div>
+    <button class="pin-enter" id="pinEnter" type="button">Entrar no painel</button>
+  </div>
+</section>
+
+<!-- ===================== PAINEL DO ADMINISTRADOR ===================== -->
+<div id="app">
+  <header class="top">
+    <div class="top-inner">
+      <img class="logo-badge" src="676-polimento.jpg" alt="676 Estética Automotiva">
+      <div class="brand">Estética Automotiva<small>Administrador · Calendário e agendamentos</small></div>
+      <div class="top-spacer"></div>
+      <div class="top-clock"><strong id="clockNow">--:--</strong><br><span id="clockDate"></span></div>
+      <a class="btn btn-dark" href="index.html">Vitrine</a>
+      <a class="btn btn-dark" href="agendamento.html">Agendamento</a>
+      <button class="btn btn-dark" id="btnSimulate" type="button">🔔 Simular nova solicitação</button>
+      <button class="btn btn-dark" id="btnLogout" type="button">Sair</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="demo-banner"><strong>Demonstração:</strong> horários e agendamentos marcados como <strong>exemplo</strong> servem para apresentar o funcionamento à 676. Na versão real, a disponibilidade que você abrir no calendário <strong>sincroniza em tempo real com a página de agendamento do cliente</strong> (servidor, banco de dados e login da loja): fora dos seus horários o cliente não consegue agendar, e cada novo agendamento aparece aqui embaixo, no bloco de nota.</div>
+    <div class="alert-new" id="alertNew" role="alert"></div>
+
+    <nav class="view-tabs" aria-label="Áreas do painel do administrador">
+      <button type="button" class="view-tab" data-view="admin" aria-pressed="true">🗓️ Calendário e agendamentos<small>Seus horários do mês + blocos de nota</small></button>
+      <button type="button" class="view-tab" data-view="preview" aria-pressed="false">👀 O que o cliente vê<small>Prévia da página de agendamento</small></button>
+    </nav>
+
+    <!-- ============ TELA PRINCIPAL: CALENDÁRIO DO MÊS + BLOCOS DE NOTA ============ -->
+    <section id="viewAdmin">
+      <div class="stats" id="stats" aria-label="Resumo rápido"></div>
+
+      <section class="cal-panel" aria-label="Calendário do mês">
+        <div class="cal-head">
+          <h2 id="calTitle">Mês</h2>
+          <div class="cal-nav">
+            <button type="button" class="btn" id="btnPrevMonth" aria-label="Mês anterior">‹ Anterior</button>
+            <button type="button" class="btn btn-primary" id="btnToday">Hoje</button>
+            <button type="button" class="btn" id="btnNextMonth" aria-label="Próximo mês">Próximo ›</button>
+          </div>
+        </div>
+        <p class="cal-sub">Vire o mês para ver só os dias daquele mês — funciona para o ano todo. <strong>Toque num dia</strong> para deixar os horários em que você está disponível naquele dia (ex.: 26/12 das 14h às 20h), editar, excluir ou marcar folga. O selo amarelo mostra quantos agendamentos o dia já tem.</p>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span class="fds">Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span class="fds">Sáb</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i style="background:var(--green-bg)"></i>Horário disponível</span>
+          <span><i style="background:var(--red)"></i>Folga / sem atendimento</span>
+          <span><i style="background:var(--amber)"></i>Nº de agendamentos do dia</span>
+          <span><i style="background:transparent;border:2px solid var(--accent)"></i>Hoje</span>
+        </div>
+      </section>
+
+      <div class="notes-head">
+        <h2>📝 Agendamentos</h2>
+      </div>
+      <p class="notes-sub">Toda vez que alguém agendar, aparece um <strong>bloco de nota</strong> aqui embaixo: nome, serviço, data e horário, e o WhatsApp do cliente. Quando estiver perto da hora dele aparecer na oficina, toque em <strong>“Chamar no WhatsApp”</strong> — a mensagem de lembrete já vai pronta.</p>
+      <div class="filter-chip" id="filterChip">
+        <span id="filterChipText"></span>
+        <button type="button" id="btnVerTodos">Ver todos</button>
+      </div>
+      <div class="notes" id="notes"></div>
+
+      <details class="adaptar">
+        <summary>Adaptar p/ outro cliente</summary>
+        <ol>
+          <li>Troque marca, nome e cidade em <code>CONFIG.marca</code> e <code>CONFIG.loja</code>.</li>
+          <li>Ajuste serviços e durações em <code>CONFIG.servicos</code>.</li>
+          <li>Disponibilidade inicial por data em <code>CONFIG.disponibilidade</code> (na versão real, vem do servidor).</li>
+          <li>Edite a mensagem de lembrete em <code>CONFIG.mensagemLembrete</code>.</li>
+          <li>Troque os agendamentos de exemplo pelos reais (na versão final, chegam da página do cliente).</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- ============ PRÉVIA DO CLIENTE ============ -->
+    <section id="viewPreview" hidden>
+      <div class="disp-head">
+        <h2>O que o cliente vê</h2>
+        <p>Na página de agendamento dele aparecem <strong>só os horários que você deixou disponíveis no calendário</strong>, com as vagas restantes. Ele não vê suas folgas, seus compromissos nem os outros clientes — e não consegue marcar fora desses horários.</p>
+      </div>
+      <div class="preview-wrap">
+        <div class="phone">
+          <div class="phone-head">
+            <div class="brand">676 Estética Automotiva</div>
+            <p>Escolha um horário disponível para agendar seu carro:</p>
+          </div>
+          <div class="phone-body" id="previewList"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Editor do dia (abre ao clicar num dia do calendário) -->
+<div class="modal-back" id="editorBack">
+  <div class="modal editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <button type="button" class="modal-close" id="btnFecharEditorTop" aria-label="Fechar editor do dia">×</button>
+    <h2 id="editorTitle">Dia</h2>
+    <p class="modal-sub" id="editorSub"></p>
+    <div id="editorFolga"></div>
+    <h3>Horários disponíveis neste dia</h3>
+    <div class="editor-periods" id="editorPeriods"></div>
+    <hr class="editor-sep">
+    <h3 id="periodFormTitle">Adicionar horário disponível</h3>
+    <form id="periodForm">
+      <div class="form-row">
+        <div class="field">
+          <label for="pfInicio">Disponível das</label>
+          <select id="pfInicio"></select>
+        </div>
+        <div class="field">
+          <label for="pfFim">Até às</label>
+          <select id="pfFim"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pfVagas">Vagas neste horário (carros)</label>
+        <select id="pfVagas">
+          <option value="1">1 carro</option>
+          <option value="2" selected>2 carros</option>
+          <option value="3">3 carros</option>
+          <option value="4">4 carros</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Serviços permitidos neste horário</label>
+        <div class="svc-chips" id="pfServicos"></div>
+      </div>
+      <button class="btn btn-primary btn-big" type="submit" id="pfSubmit" style="width:100%">Salvar horário disponível</button>
+      <button class="btn btn-big" type="button" id="pfCancel" style="width:100%;margin-top:9px;display:none">Cancelar edição</button>
+    </form>
+    <hr class="editor-sep">
+    <div class="modal-actions" style="margin-top:0">
+      <button class="btn" type="button" id="btnFolga">🚫 Marcar dia sem atendimento</button>
+      <button class="btn" type="button" id="btnVerNotasDia">📝 Ver agendamentos do dia</button>
+      <button class="btn btn-primary" type="button" id="btnFecharEditor">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel" type="button">Voltar</button>
+      <button class="btn btn-primary" id="modalOk" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="scripts.js/admin.js"></script>
+</body>
+</html>

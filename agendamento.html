@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="676-polimento.jpg">
+<title>676 Estética Automotiva — Agendar horário | Alumínio-SP</title>
+<meta name="description" content="Solicite seu agendamento na 676 Estética Automotiva, em Alumínio-SP: escolha o serviço e um dos períodos disponíveis e confirme pelo WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/agendamento.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#inicio" aria-label="676 Estética Automotiva — agendamento">
+      <img class="monogram" id="monogram" src="676-polimento.jpg" alt="676 Estética Automotiva">
+      <span><b id="brandName">676 Estética</b><small>Automotiva · Alumínio-SP</small></span>
+    </a>
+    <a class="btn btn-ghost btn-sm" id="vitrineLinkTop" href="index.html" aria-label="Ver trabalhos e serviços"><span class="lbl-full">Ver trabalhos e serviços</span><span class="lbl-short">Ver trabalhos</span></a>
+    <a class="btn btn-ghost btn-sm" href="admin.html">Administrador</a>
+  </div>
+</header>
+
+<section class="intro" id="inicio">
+  <div class="wrap intro-in">
+    <span class="place">Agendamento · Alumínio-SP</span>
+    <h1>Agende seu <span class="hl">horário</span></h1>
+    <p class="lead"><b>Atendemos com horário marcado nos períodos disponíveis.</b>
+      Os períodos mudam de semana para semana: escolha abaixo um dos dias liberados,
+      monte sua solicitação e envie pelo WhatsApp.</p>
+    <p class="lead">A loja confirma (ou sugere outro período) na conversa — <b>o horário só fica
+      reservado depois dessa confirmação</b>.</p>
+    <div class="how">
+      <div class="step"><span class="n">1</span><div>
+        <h3>Escolha o serviço</h3><p>Lavagem, polimento, insulfilm e mais, com duração estimada.</p></div></div>
+      <div class="step"><span class="n">2</span><div>
+        <h3>Pegue um período livre</h3><p>Só aparecem os períodos liberados; dia sem atendimento fica apagado.</p></div></div>
+      <div class="step"><span class="n">3</span><div>
+        <h3>Confirme no WhatsApp</h3><p>A solicitação vai pronta para a loja, que confirma valor e horário.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="book-grid">
+
+      <form class="panel" id="bookForm" novalidate>
+        <div class="err" id="errBox" role="alert"></div>
+
+        <fieldset>
+          <legend><span class="n">1.</span> Qual serviço você quer?</legend>
+          <p class="fhint">Valor sob consulta: depende do tamanho e do estado do veículo, e é fechado na confirmação, sem compromisso.</p>
+          <div class="svc-list" id="svcList" role="group" aria-label="Serviços"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">2.</span> Dia e período disponíveis</legend>
+          <p class="fhint" id="calHint"></p>
+          <div class="legend-row" aria-hidden="true">
+            <span><i class="dot-open"></i>Período disponível</span>
+            <span><i class="dot-full"></i>Lotado</span>
+            <span><i class="dot-off"></i>Sem atendimento</span>
+          </div>
+          <div class="cal" id="cal"></div>
+          <div class="starts" id="startsBox">
+            <h3>Horário de início</h3>
+            <p id="startsHint">Escolha um período no calendário para ver os horários de início.</p>
+            <div class="pick" id="startPick" role="group" aria-label="Horários de início"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">3.</span> Seu veículo</legend>
+          <label class="f"><span>Tipo do veículo</span></label>
+          <div class="pick" id="vehicleTypes" role="group" aria-label="Tipo do veículo" style="margin:-6px 0 16px"></div>
+          <div class="two">
+            <label class="f"><span>Modelo <small>(ex.: Onix, Compass, Strada)</small></span>
+              <input type="text" id="fModel" autocomplete="off" placeholder="Modelo do veículo"></label>
+            <label class="f"><span>Placa <small>(opcional)</small></span>
+              <input type="text" id="fPlate" autocomplete="off" maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">4.</span> Seus dados</legend>
+          <div class="two">
+            <label class="f"><span>Seu nome</span>
+              <input type="text" id="fName" autocomplete="name" placeholder="Como a loja te chama"></label>
+            <label class="f"><span>Seu WhatsApp <small>(com DDD)</small></span>
+              <input type="tel" id="fPhone" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999"></label>
+          </div>
+          <label class="f" style="margin-bottom:0"><span>Observações <small>(opcional)</small></span>
+            <textarea id="fNotes" placeholder="Ex.: tem película velha para trocar, banco com mancha, preciso do carro até tal hora…"></textarea></label>
+        </fieldset>
+      </form>
+
+      <aside class="summary" aria-label="Resumo da solicitação">
+        <h3>Sua solicitação</h3>
+        <dl id="summaryList"></dl>
+        <p class="warn">Ao enviar, você faz uma <b>solicitação</b>. O horário só fica garantido
+          <b>após a confirmação da loja no WhatsApp</b>, junto com o valor do serviço.</p>
+        <button type="button" class="btn btn-green" id="sendBtn">Enviar solicitação no WhatsApp</button>
+        <button type="button" class="btn btn-ghost" id="copyBtn">Copiar resumo</button>
+        <p class="copied" id="copiedMsg">Resumo copiado. É só colar na conversa com a loja.</p>
+
+        <div class="success" id="successBox" role="status">
+          <h3>Solicitação pronta!</h3>
+          <p id="successText"></p>
+          <p>Se o WhatsApp não abriu, toque no botão abaixo. Aguarde a confirmação da loja —
+             só depois dela o horário fica reservado para você.</p>
+          <div class="acts">
+            <a class="btn btn-green" id="successWhats" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+            <button type="button" class="btn btn-ghost" id="againBtn">Fazer outra solicitação</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="help">
+      <div class="box">
+        <h2>Não achou um período bom?</h2>
+        <p>Os períodos liberados mudam conforme a semana. Se nenhum servir para você,
+           chame a loja no WhatsApp e combine outra possibilidade — ou veja antes os
+           trabalhos e serviços da 676.</p>
+        <div class="acts">
+          <a class="btn btn-green btn-sm" id="helpWhats" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+          <a class="btn btn-ghost btn-sm" id="vitrineLinkHelp" href="#" target="_blank" rel="noopener">Ver trabalhos e serviços</a>
+        </div>
+      </div>
+      <div>
+        <details>
+          <summary>O horário que escolhi já está garantido?</summary>
+          <p>Ainda não. Ao enviar, você faz uma solicitação com o período escolhido. A loja
+             confirma (ou sugere outro período) pelo WhatsApp — só depois dessa confirmação
+             o horário fica reservado para você.</p>
+        </details>
+        <details>
+          <summary>Por que os dias disponíveis mudam?</summary>
+          <p>A 676 atende com horário marcado e libera os períodos conforme a semana.
+             Por isso o calendário mostra só os períodos realmente disponíveis: dia apagado
+             é dia sem atendimento, e período riscado já lotou.</p>
+        </details>
+        <details>
+          <summary>Quanto custa o serviço?</summary>
+          <p>O valor depende do tamanho do veículo e do estado dele (sujeira, riscos, película
+             antiga). A loja informa o preço na confirmação do agendamento, sem compromisso:
+             você só confirma se estiver bom para você.</p>
+        </details>
+        <details>
+          <summary>Preciso deixar o carro na loja?</summary>
+          <p>Depende do serviço. Lavagens são mais rápidas; serviços longos, como polimento e
+             vitrificação, começam no início do período e a entrega é combinada na confirmação
+             pelo WhatsApp.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <b class="cond" style="font-size:1.4rem;text-transform:uppercase" id="footBrand">676 Estética Automotiva</b>
+        <p style="margin:6px 0 0">Agendamento com horário marcado em Alumínio-SP, nos períodos disponíveis.</p>
+      </div>
+      <div>
+        <p style="margin:0;line-height:2">
+          <a id="vitrineLinkFoot" href="index.html">Ver trabalhos e serviços</a><br>
+          <a href="admin.html">Área do administrador</a><br>
+          <a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><br>
+          <a id="footWhats" href="#" target="_blank" rel="noopener">WhatsApp da loja</a>
+        </p>
+      </div>
+      <div>
+        <p style="margin:0">Dúvidas sobre um serviço?<br>Chame no WhatsApp antes de agendar, sem compromisso.</p>
+      </div>
+    </div>
+    <p class="fine" id="footFine"></p>
+  </div>
+</footer>
+
+<div class="mobile-bar">
+  <div class="info"><b id="barTitle">Escolha um período</b><span id="barSub">Solicitação confirmada pela loja</span></div>
+  <button type="button" class="btn btn-green" id="barSendBtn">Enviar solicitação</button>
+</div>
+
+<script src="scripts.js/agendamento.js"></script>
+</body>
+</html>
