@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check cloudflare-worker.js",
+    "check": "node --check server.js && node --check cloudflare-worker.js && node --check scripts.js/migrate-to-d1.js",
     "deploy:cloudflare": "wrangler deploy"
   },
   "engines": {

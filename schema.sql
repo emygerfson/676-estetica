@@ -1,0 +1,45 @@
+CREATE TABLE IF NOT EXISTS availabilities (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL,
+  start TEXT NOT NULL,
+  "end" TEXT NOT NULL,
+  slots INTEGER NOT NULL,
+  services TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_availabilities_date_start
+  ON availabilities(date, start);
+
+CREATE TABLE IF NOT EXISTS closures (
+  date TEXT PRIMARY KEY,
+  reason TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS appointments (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL,
+  time TEXT NOT NULL,
+  client TEXT NOT NULL,
+  whatsapp TEXT NOT NULL,
+  vehicle TEXT NOT NULL DEFAULT '',
+  plate TEXT NOT NULL DEFAULT '',
+  service TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'solicitado',
+  observations TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_appointments_date_time
+  ON appointments(date, time);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

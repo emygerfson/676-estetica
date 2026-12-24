@@ -5,7 +5,10 @@
 .wrangler/
 node_modules/
 server.js
+schema.sql
+migration*.sql
 cloudflare-worker.js
+scripts.js/migrate-to-d1.js
 wrangler.toml
 package.json
 package-lock.json
