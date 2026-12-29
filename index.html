@@ -133,6 +133,26 @@
     </div>
     <div id="faqList"></div>
   </div></section>
+
+  <section id="promocoes"><div class="wrap">
+    <div class="vip-band">
+      <div>
+        <p class="kicker" style="color:var(--accent);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.82rem;margin:0 0 6px">Lista VIP · WhatsApp</p>
+        <h2>Receba promoções e vagas abertas</h2>
+        <p>Deixe seu contato para ser avisado em primeira mão quando abrir horário na semana ou rolar promoção de lavagem, polimento e vitrificação.</p>
+      </div>
+      <form class="vip-form" id="vipForm" novalidate>
+        <div class="vip-row">
+          <input type="text" id="vipName" placeholder="Seu nome" autocomplete="name" required>
+          <input type="tel" id="vipPhone" placeholder="WhatsApp com DDD" autocomplete="tel" inputmode="tel" required>
+        </div>
+        <select id="vipInterest" aria-label="Serviço de interesse"></select>
+        <label class="vip-check"><input type="checkbox" id="vipOptIn" checked><span>Aceito receber promoções e avisos de vagas no WhatsApp.</span></label>
+        <button class="btn btn-accent" type="submit" id="vipSubmit">Quero entrar na lista VIP</button>
+        <p class="vip-msg" id="vipMsg" role="status"></p>
+      </form>
+    </div>
+  </div></section>
 </main>
 
 <footer><div class="wrap">

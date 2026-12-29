@@ -259,12 +259,14 @@ async function tentarEntrar(){
     try { loginData = await login.json(); } catch (e) {}
     if (!login.ok) throw new Error(loginData.error || "PIN inválido.");
     API_PIN = pin;
+    try { sessionStorage.setItem("676_admin_pin", pin); } catch (e) {}
     await carregarEstadoAdmin();
     $("pinScreen").style.display = "none";
     $("app").style.display = "block";
     iniciarPainel();
     window.scrollTo(0,0);
   } catch (error) {
+    try { sessionStorage.removeItem("676_admin_pin"); } catch (e) {}
     $("pinError").textContent = error.message;
     var card = $("pinCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
     pin = ""; atualizarDots();
@@ -272,10 +274,17 @@ async function tentarEntrar(){
 }
 $("btnLogout").addEventListener("click", function(){
   API_PIN = "";
+  try { sessionStorage.removeItem("676_admin_pin"); } catch (e) {}
   $("app").style.display = "none";
   $("pinScreen").style.display = "grid";
   pin = ""; atualizarDots();
 });
+(function autoEntrarSessao(){
+  try {
+    var savedPin = sessionStorage.getItem("676_admin_pin");
+    if (savedPin){ pin = savedPin; tentarEntrar(); }
+  } catch (e) {}
+})();
 
 /* ---------------- Painel ---------------- */
 var painelIniciado = false;

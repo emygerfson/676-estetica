@@ -131,6 +131,16 @@
           <a class="btn btn-green btn-sm" id="helpWhats" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
           <a class="btn btn-ghost btn-sm" id="vitrineLinkHelp" href="#" target="_blank" rel="noopener">Ver trabalhos e serviços</a>
         </div>
+        <form class="lead-mini" id="leadMiniForm" novalidate>
+          <p class="lead-mini-title">Ou deixe seu contato para avisarmos quando abrir vaga ou promoção:</p>
+          <div class="lead-mini-row">
+            <input type="text" id="leadMiniName" placeholder="Seu nome" autocomplete="name">
+            <input type="tel" id="leadMiniPhone" placeholder="WhatsApp com DDD" inputmode="tel" autocomplete="tel">
+          </div>
+          <label class="lead-mini-check"><input type="checkbox" id="leadMiniOptIn" checked><span>Quero receber aviso de vagas e promoções no WhatsApp.</span></label>
+          <button type="submit" class="btn btn-accent btn-sm" id="leadMiniBtn">Me avise de vagas e promoções</button>
+          <p class="lead-mini-msg" id="leadMiniMsg" role="status"></p>
+        </form>
       </div>
       <div>
         <details>

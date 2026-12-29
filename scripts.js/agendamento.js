@@ -542,3 +542,113 @@ renderServicos();
 renderVeiculos();
 updateSummary();
 loadAvailability();
+
+/* ---------- rastreamento de cliques e captura rápida de leads ---------- */
+function trackEvent(eventType, source, service){
+  try {
+    var payload = JSON.stringify({ eventType: eventType, source: source, service: service || state.servicoId || "" });
+    if (navigator.sendBeacon){
+      navigator.sendBeacon("/api/public/events", new Blob([payload], { type: "application/json" }));
+    } else {
+      fetch("/api/public/events", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: payload, keepalive: true
+      }).catch(function(){});
+    }
+  } catch (e) {}
+}
+
+function captureDraftLeadIfFilled(source){
+  var name = $("#fName").value.trim();
+  var phone = $("#fPhone").value.trim();
+  if (!name || phone.replace(/\D/g, "").length < 10) return;
+  try {
+    var payload = JSON.stringify({
+      name: name,
+      whatsapp: phone,
+      vehicle: $("#fModel").value.trim() ? (state.veiculo + " — " + $("#fModel").value.trim()) : "",
+      plate: $("#fPlate").value.trim().toUpperCase(),
+      interest: state.servicoId,
+      source: source,
+      optInPromo: true
+    });
+    if (navigator.sendBeacon){
+      navigator.sendBeacon("/api/public/leads", new Blob([payload], { type: "application/json" }));
+    } else {
+      fetch("/api/public/leads", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: payload, keepalive: true
+      }).catch(function(){});
+    }
+  } catch (e) {}
+}
+
+$("#helpWhats").addEventListener("click", function(){
+  trackEvent("whatsapp_click", "agendamento-sem-horario", state.servicoId);
+  captureDraftLeadIfFilled("whatsapp-sem-horario");
+});
+$("#footWhats").addEventListener("click", function(){
+  trackEvent("whatsapp_click", "rodape-agendamento", state.servicoId);
+  captureDraftLeadIfFilled("whatsapp-agendamento");
+});
+
+(function initLeadMiniForm(){
+  var form = $("#leadMiniForm");
+  if (!form) return;
+  var phone = $("#leadMiniPhone");
+  phone.addEventListener("input", function(){
+    var n = this.value.replace(/\D/g, "").slice(0, 11);
+    if (n.length > 6) this.value = "(" + n.slice(0, 2) + ") " + n.slice(2, n.length - 4) + "-" + n.slice(-4);
+    else if (n.length > 2) this.value = "(" + n.slice(0, 2) + ") " + n.slice(2);
+    else if (n.length) this.value = "(" + n;
+    else this.value = "";
+  });
+  form.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = $("#leadMiniMsg"), btn = $("#leadMiniBtn");
+    msg.className = "lead-mini-msg";
+    var name = $("#leadMiniName").value.trim() || $("#fName").value.trim();
+    var whatsapp = phone.value.trim() || $("#fPhone").value.trim();
+    if (!name){
+      msg.textContent = "Informe seu nome.";
+      msg.classList.add("err");
+      $("#leadMiniName").focus();
+      return;
+    }
+    if (whatsapp.replace(/\D/g, "").length < 10){
+      msg.textContent = "Informe seu WhatsApp com DDD.";
+      msg.classList.add("err");
+      phone.focus();
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = "Salvando...";
+    try {
+      var res = await fetch("/api/public/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          whatsapp: whatsapp,
+          vehicle: $("#fModel").value.trim() ? (state.veiculo + " — " + $("#fModel").value.trim()) : "",
+          plate: $("#fPlate").value.trim().toUpperCase(),
+          interest: state.servicoId,
+          source: "formulario-promo",
+          optInPromo: $("#leadMiniOptIn").checked
+        })
+      });
+      var data = {};
+      try { data = await res.json(); } catch (err) {}
+      if (!res.ok) throw new Error(data.error || "Não foi possível salvar agora.");
+      msg.textContent = "Contato salvo! Avisaremos assim que abrir vaga ou promoção.";
+      trackEvent("promo_click", "agendamento", state.servicoId);
+      form.reset();
+      $("#leadMiniOptIn").checked = true;
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.classList.add("err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();

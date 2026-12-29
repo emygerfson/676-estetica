@@ -311,3 +311,93 @@ $("#infoGrid").innerHTML = [
 $("#faqList").innerHTML = CONFIG.faq.map(function(f){
   return "<details><summary>"+esc(f.p)+"</summary><p>"+esc(f.r)+"</p></details>";
 }).join("");
+
+/* Rastreamento leve de cliques e captura opcional de leads (Lista VIP) */
+function trackPublicEvent(eventType, source, service){
+  try {
+    var payload = JSON.stringify({ eventType: eventType, source: source, service: service || "" });
+    if (navigator.sendBeacon){
+      var blob = new Blob([payload], { type: "application/json" });
+      navigator.sendBeacon("/api/public/events", blob);
+    } else {
+      fetch("/api/public/events", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: payload, keepalive: true
+      }).catch(function(){});
+    }
+  } catch (e) {}
+}
+document.addEventListener("click", function(e){
+  var wa = e.target.closest("[data-whats]");
+  if (wa) trackPublicEvent("whatsapp_click", "vitrine");
+  var ag = e.target.closest("[data-agendar]");
+  if (ag) trackPublicEvent("agendamento_click", "vitrine");
+});
+
+(function initVipForm(){
+  var form = $("#vipForm");
+  if (!form) return;
+  var sel = $("#vipInterest");
+  sel.innerHTML = '<option value="">Qual serviço te interessa? (opcional)</option>' +
+    CONFIG.servicos.map(function(s){
+      return '<option value="' + esc(s.id) + '">' + esc(s.nome) + '</option>';
+    }).join("") +
+    '<option value="promocoes-gerais">Quero saber de todas as promoções</option>';
+
+  var phone = $("#vipPhone");
+  phone.addEventListener("input", function(){
+    var n = this.value.replace(/\D/g, "").slice(0, 11);
+    if (n.length > 6) this.value = "(" + n.slice(0, 2) + ") " + n.slice(2, n.length - 4) + "-" + n.slice(-4);
+    else if (n.length > 2) this.value = "(" + n.slice(0, 2) + ") " + n.slice(2);
+    else if (n.length) this.value = "(" + n;
+    else this.value = "";
+  });
+
+  form.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = $("#vipMsg"), btn = $("#vipSubmit");
+    msg.className = "vip-msg";
+    var name = $("#vipName").value.trim();
+    var whatsapp = phone.value.trim();
+    var digits = whatsapp.replace(/\D/g, "");
+    if (!name){
+      msg.textContent = "Informe seu nome para entrar na lista.";
+      msg.classList.add("err");
+      $("#vipName").focus();
+      return;
+    }
+    if (digits.length < 10){
+      msg.textContent = "Informe seu WhatsApp com DDD.";
+      msg.classList.add("err");
+      phone.focus();
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = "Salvando seu contato...";
+    try {
+      var res = await fetch("/api/public/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          whatsapp: whatsapp,
+          interest: sel.value || "promocoes-gerais",
+          source: "formulario-promo",
+          optInPromo: $("#vipOptIn").checked
+        })
+      });
+      var data = {};
+      try { data = await res.json(); } catch (err) {}
+      if (!res.ok) throw new Error(data.error || "Não foi possível salvar agora.");
+      msg.textContent = "Pronto! Você entrou na lista VIP da 676. Obrigado, " + name.split(" ")[0] + "!";
+      trackPublicEvent("promo_click", "vitrine", sel.value || "");
+      form.reset();
+      $("#vipOptIn").checked = true;
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.classList.add("err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
